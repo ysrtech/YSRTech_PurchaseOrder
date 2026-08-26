@@ -1,0 +1,93 @@
+<?php
+/**
+ * @var YSRTech_PurchaseOrder_Block_Adminhtml_Order_Print $this
+ */
+$order    = $this->getOrder();
+$supplier = $this->getSupplier();
+$items    = $this->getItems();
+?>
+<html>
+<head>
+    <title><?php echo $this->__('Purchase Order %s', $this->escapeHtml($order->getIncrementId())) ?></title>
+    <style type="text/css">
+        body { font-family: Helvetica, Arial, sans-serif; font-size: 12px; color: #000; margin: 30px; }
+        h1 { font-size: 20px; margin: 0 0 4px; }
+        .muted { color: #555; }
+        .cols { width: 100%; margin: 20px 0; }
+        .cols td { vertical-align: top; width: 50%; }
+        table.lines { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        table.lines th, table.lines td { border-bottom: 1px solid #ccc; padding: 6px 4px; text-align: left; }
+        table.lines th { border-bottom: 2px solid #000; }
+        .r { text-align: right; }
+        tfoot td { font-weight: bold; border-bottom: none; }
+        @media print { .noprint { display: none; } }
+    </style>
+</head>
+<body>
+    <div class="noprint" style="margin-bottom:16px;">
+        <button type="button" onclick="window.print()"><?php echo $this->__('Print') ?></button>
+    </div>
+
+    <h1><?php echo $this->__('Purchase Order %s', $this->escapeHtml($order->getIncrementId())) ?></h1>
+    <div class="muted">
+        <?php echo $this->__('Raised %s', $this->escapeHtml($order->getCreatedAt())) ?>
+        <?php if ($order->getExpectedAt()): ?> &middot; <?php echo $this->__('Expected %s', $this->escapeHtml($order->getExpectedAt())) ?><?php endif ?>
+        <?php if ($order->getReference()): ?> &middot; <?php echo $this->__('Your reference %s', $this->escapeHtml($order->getReference())) ?><?php endif ?>
+    </div>
+
+    <table class="cols">
+        <tr>
+            <td>
+                <strong><?php echo $this->__('From') ?></strong><br />
+                <?php echo $this->escapeHtml($this->getStoreName()) ?>
+            </td>
+            <td>
+                <strong><?php echo $this->__('To') ?></strong><br />
+                <?php echo $this->escapeHtml($supplier->getName()) ?><br />
+                <?php if ($supplier->getContactName()): ?><?php echo $this->escapeHtml($supplier->getContactName()) ?><br /><?php endif ?>
+                <?php if ($supplier->getStreet()): ?><?php echo nl2br($this->escapeHtml($supplier->getStreet())) ?><br /><?php endif ?>
+                <?php echo $this->escapeHtml(trim($supplier->getCity() . ' ' . $supplier->getPostcode())) ?><br />
+                <?php if ($supplier->getEmail()): ?><?php echo $this->escapeHtml($supplier->getEmail()) ?><?php endif ?>
+            </td>
+        </tr>
+    </table>
+
+    <table class="lines">
+        <thead>
+            <tr>
+                <th><?php echo $this->__('Sku') ?></th>
+                <th><?php echo $this->__('Description') ?></th>
+                <th class="r"><?php echo $this->__('Qty') ?></th>
+                <th class="r"><?php echo $this->__('Unit Cost') ?></th>
+                <th class="r"><?php echo $this->__('Total') ?></th>
+            </tr>
+        </thead>
+        <tbody>
+        <?php foreach ($items as $item): ?>
+            <tr>
+                <td><?php echo $this->escapeHtml($item->getSku()) ?></td>
+                <td><?php echo $this->escapeHtml($item->getName()) ?></td>
+                <td class="r"><?php echo $this->formatQty($item->getQtyOrdered()) ?></td>
+                <td class="r"><?php echo $this->formatMoney($item->getUnitCost()) ?></td>
+                <td class="r"><?php echo $this->formatMoney($item->getRowTotal()) ?></td>
+            </tr>
+        <?php endforeach ?>
+        </tbody>
+        <tfoot>
+            <tr><td colspan="4" class="r"><?php echo $this->__('Subtotal') ?></td><td class="r"><?php echo $this->formatMoney($order->getSubtotal()) ?></td></tr>
+            <?php foreach (array('freight_cost' => $this->__('Freight'), 'duty_cost' => $this->__('Duty'),
+                                 'handling_cost' => $this->__('Handling'), 'other_cost' => $this->__('Other')) as $field => $label): ?>
+                <?php if ((float)$order->getData($field) > 0): ?>
+                    <tr><td colspan="4" class="r"><?php echo $label ?></td><td class="r"><?php echo $this->formatMoney($order->getData($field)) ?></td></tr>
+                <?php endif ?>
+            <?php endforeach ?>
+            <tr><td colspan="4" class="r"><?php echo $this->__('Grand Total (%s)', $this->escapeHtml($order->getCurrencyCode())) ?></td>
+                <td class="r"><?php echo $this->formatMoney($order->getGrandTotal()) ?></td></tr>
+        </tfoot>
+    </table>
+
+    <?php if ($order->getNotes()): ?>
+        <p><strong><?php echo $this->__('Notes') ?></strong><br /><?php echo nl2br($this->escapeHtml($order->getNotes())) ?></p>
+    <?php endif ?>
+</body>
+</html>

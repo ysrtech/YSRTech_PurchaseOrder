@@ -1,0 +1,12 @@
+{
+    "name": "ysrtech/purchaseorder",
+    "description": "Purchase orders for OpenMage: suppliers, multi-currency orders with landed cost, and receiving through the inventory ledger",
+    "type": "magento-module",
+    "license": "proprietary",
+    "require": {
+        "php": ">=7.4"
+    },
+    "extra": {
+        "magento-root-dir": "."
+    }
+}

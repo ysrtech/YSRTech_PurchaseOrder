@@ -1,0 +1,111 @@
+<?php
+/**
+ * @var YSRTech_PurchaseOrder_Block_Adminhtml_Order_Receive $this
+ */
+$order = $this->getOrder();
+$items = $this->getOutstandingItems();
+?>
+<div class="content-header">
+    <table cellspacing="0">
+        <tr>
+            <td style="width:50%;"><h3 class="icon-head head-catalog-product"><?php echo $this->__('Receive against %s', $order->getIncrementId()) ?></h3></td>
+            <td class="a-right">
+                <button type="button" class="scalable back" onclick="setLocation('<?php echo $this->getBackUrl() ?>')">
+                    <span><?php echo $this->__('Back to the order') ?></span>
+                </button>
+            </td>
+        </tr>
+    </table>
+</div>
+
+<ul class="messages"><li class="notice-msg"><ul>
+    <li><?php echo $this->__('Enter what has actually arrived. Anything left blank or zero is not received.') ?></li>
+    <li><?php echo $this->__('Receiving adds to stock and writes an inventory transaction, exactly as an inventory receipt does. Each item is backed up first.') ?></li>
+    <li><?php echo $this->__('More than the outstanding quantity is allowed, and is reported when it happens.') ?></li>
+</ul></li></ul>
+
+<?php if (!$items): ?>
+    <ul class="messages"><li class="notice-msg"><ul><li><?php echo $this->__('Nothing is outstanding on this order.') ?></li></ul></li></ul>
+<?php else: ?>
+<form action="<?php echo $this->getPostUrl() ?>" method="post" id="po-receive-form">
+    <?php echo $this->getBlockHtml('formkey') ?>
+    <div class="entry-edit">
+        <div class="entry-edit-head"><h4 class="icon-head head-edit-form fieldset-legend"><?php echo $this->__('Outstanding lines') ?></h4></div>
+        <fieldset>
+            <table cellspacing="0" class="data">
+                <thead>
+                    <tr class="headings">
+                        <th><?php echo $this->__('Sku') ?></th>
+                        <th><?php echo $this->__('Product') ?></th>
+                        <th class="a-right"><?php echo $this->__('Ordered') ?></th>
+                        <th class="a-right"><?php echo $this->__('Already received') ?></th>
+                        <th class="a-right"><?php echo $this->__('Outstanding') ?></th>
+                        <th class="a-right last"><?php echo $this->__('Receiving now') ?></th>
+                    </tr>
+                </thead>
+                <tbody>
+                <?php foreach ($items as $item): ?>
+                    <tr>
+                        <td><?php echo $this->escapeHtml($item->getSku()) ?></td>
+                        <td><?php echo $this->escapeHtml($item->getName()) ?></td>
+                        <td class="a-right"><?php echo $this->formatQty($item->getQtyOrdered()) ?></td>
+                        <td class="a-right"><?php echo $this->formatQty($item->getQtyReceived()) ?></td>
+                        <td class="a-right"><?php echo $this->formatQty($item->getOutstanding()) ?></td>
+                        <td class="a-right last">
+                            <input type="text" class="input-text validate-number" style="width:80px; text-align:right;"
+                                   name="receive[<?php echo (int)$item->getId() ?>]" value="" />
+                        </td>
+                    </tr>
+                <?php endforeach ?>
+                </tbody>
+            </table>
+            <p style="margin-top:10px;">
+                <a href="#" id="po-receive-all"><?php echo $this->__('Fill in everything outstanding') ?></a>
+            </p>
+            <table class="form-list" cellspacing="0" style="margin-top:10px;">
+                <tr>
+                    <td class="label"><label for="notes"><?php echo $this->__('Notes') ?></label></td>
+                    <td class="value"><textarea name="notes" id="notes" style="width:100%; height:5em;" class="input-text"></textarea></td>
+                </tr>
+            </table>
+        </fieldset>
+    </div>
+    <div class="a-right" style="margin-top:12px;">
+        <button type="button" class="scalable" onclick="setLocation('<?php echo $this->getBackUrl() ?>')"><span><?php echo $this->__('Cancel') ?></span></button>
+        <button type="submit" class="scalable save" id="po-receive-submit"><span><?php echo $this->__('Receive Stock') ?></span></button>
+    </div>
+</form>
+<script type="text/javascript">
+//<![CDATA[
+    document.observe('dom:loaded', function () {
+        var outstanding = <?php echo json_encode(array_reduce($items, function ($carry, $item) {
+            $carry[(int)$item->getId()] = (float)$item->getOutstanding();
+            return $carry;
+        }, array())) ?>;
+
+        $('po-receive-all').observe('click', function (event) {
+            Event.stop(event);
+            $H(outstanding).each(function (pair) {
+                var field = $$('input[name="receive[' + pair.key + ']"]')[0];
+                if (field) { field.value = pair.value; }
+            });
+        });
+
+        $('po-receive-form').observe('submit', function (event) {
+            var total = 0;
+            $$('#po-receive-form input[name^="receive["]').each(function (f) { total += parseFloat(f.value) || 0; });
+            if (total <= 0) {
+                alert('<?php echo $this->jsQuoteEscape($this->__('Enter at least one quantity to receive.')) ?>');
+                Event.stop(event);
+                return false;
+            }
+            if (!confirm('<?php echo $this->jsQuoteEscape($this->__('This adds the entered quantities to stock. Continue?')) ?>')) {
+                Event.stop(event);
+                return false;
+            }
+            $('po-receive-submit').disabled = true;
+        });
+    });
+//]]>
+</script>
+<?php endif ?>

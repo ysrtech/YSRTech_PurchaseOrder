@@ -1,0 +1,100 @@
+<?php
+/**
+ * @var YSRTech_PurchaseOrder_Block_Adminhtml_Order_Items $this
+ */
+$order    = $this->getOrder();
+$items    = $this->getItems();
+$editable = $this->isEditable();
+?>
+<div class="entry-edit">
+    <div class="entry-edit-head">
+        <h4 class="icon-head head-edit-form fieldset-legend"><?php echo $this->__('Lines (%s)', count($items)) ?></h4>
+    </div>
+    <fieldset>
+        <?php if ($items): ?>
+        <table cellspacing="0" class="data" id="po-items-table">
+            <thead>
+                <tr class="headings">
+                    <th><?php echo $this->__('Sku') ?></th>
+                    <th><?php echo $this->__('Product') ?></th>
+                    <th class="a-right"><?php echo $this->__('Qty Ordered') ?></th>
+                    <th class="a-right"><?php echo $this->__('Unit Cost') ?></th>
+                    <th class="a-right"><?php echo $this->__('Line Total') ?></th>
+                    <th class="a-right"><?php echo $this->__('Landed / Unit') ?></th>
+                    <th class="a-right"><?php echo $this->__('Received') ?></th>
+                    <th class="a-right"><?php echo $this->__('Outstanding') ?></th>
+                    <?php if ($editable): ?><th class="a-center last"><?php echo $this->__('Remove') ?></th><?php endif ?>
+                </tr>
+            </thead>
+            <tbody>
+            <?php foreach ($items as $item): ?>
+                <tr>
+                    <td><?php echo $this->escapeHtml($item->getSku()) ?>
+                        <?php if (!$item->getProductId()): ?>
+                            <br /><small class="required"><?php echo $this->__('no product with this sku') ?></small>
+                        <?php endif ?>
+                    </td>
+                    <td><?php echo $this->escapeHtml($item->getName()) ?></td>
+                    <td class="a-right">
+                        <?php if ($editable): ?>
+                            <input type="text" class="input-text validate-number" style="width:70px; text-align:right;"
+                                   name="items[<?php echo (int)$item->getId() ?>][qty_ordered]"
+                                   value="<?php echo $this->formatQty($item->getQtyOrdered()) ?>" />
+                        <?php else: ?><?php echo $this->formatQty($item->getQtyOrdered()) ?><?php endif ?>
+                    </td>
+                    <td class="a-right">
+                        <?php if ($editable): ?>
+                            <input type="text" class="input-text validate-number" style="width:80px; text-align:right;"
+                                   name="items[<?php echo (int)$item->getId() ?>][unit_cost]"
+                                   value="<?php echo $this->formatQty($item->getUnitCost()) ?>" />
+                        <?php else: ?><?php echo $this->formatMoney($item->getUnitCost()) ?><?php endif ?>
+                    </td>
+                    <td class="a-right"><?php echo $this->formatMoney($item->getRowTotal()) ?></td>
+                    <td class="a-right"><strong><?php echo $this->formatMoney($item->getLandedUnitCost()) ?></strong></td>
+                    <td class="a-right"><?php echo $this->formatQty($item->getQtyReceived()) ?></td>
+                    <td class="a-right"><?php echo $this->formatQty($this->getOutstanding($item)) ?></td>
+                    <?php if ($editable): ?>
+                        <td class="a-center last"><input type="checkbox" class="checkbox" name="remove_items[]" value="<?php echo (int)$item->getId() ?>" /></td>
+                    <?php endif ?>
+                </tr>
+            <?php endforeach ?>
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="4" class="a-right"><strong><?php echo $this->__('Subtotal') ?></strong></td>
+                    <td class="a-right"><strong><?php echo $this->formatMoney($order->getSubtotal()) ?></strong></td>
+                    <td colspan="<?php echo $editable ? 4 : 3 ?>"></td>
+                </tr>
+                <tr>
+                    <td colspan="4" class="a-right"><?php echo $this->__('Freight, duty, handling, other') ?></td>
+                    <td class="a-right"><?php echo $this->formatMoney(
+                        (float)$order->getFreightCost() + (float)$order->getDutyCost()
+                        + (float)$order->getHandlingCost() + (float)$order->getOtherCost()) ?></td>
+                    <td colspan="<?php echo $editable ? 4 : 3 ?>"></td>
+                </tr>
+                <tr>
+                    <td colspan="4" class="a-right"><strong><?php echo $this->__('Grand Total') ?></strong></td>
+                    <td class="a-right"><strong><?php echo $this->formatMoney($order->getGrandTotal()) ?></strong></td>
+                    <td colspan="<?php echo $editable ? 4 : 3 ?>">
+                        <small><?php echo $this->__('%s in %s at %s',
+                            Mage::helper('ysrtech_purchaseorder')->formatCurrency($order->getBaseGrandTotal(), $order->getBaseCurrencyCode() ?: Mage::app()->getStore()->getBaseCurrencyCode()),
+                            $order->getBaseCurrencyCode() ?: Mage::app()->getStore()->getBaseCurrencyCode(),
+                            $this->formatQty($order->getExchangeRate())) ?></small>
+                    </td>
+                </tr>
+            </tfoot>
+        </table>
+        <?php else: ?>
+            <p class="note"><?php echo $this->__('No lines yet.') ?></p>
+        <?php endif ?>
+
+        <?php if ($editable): ?>
+            <div style="margin-top:14px;">
+                <label for="add_lines"><strong><?php echo $this->__('Add lines') ?></strong></label>
+                <p class="note"><?php echo $this->__('One per line, as <strong>sku, quantity, unit cost</strong>. The cost may be left off and filled in later. Skus are checked against the catalogue when you save.') ?></p>
+                <textarea name="add_lines" id="add_lines" style="width:100%; height:7em;" class="input-text"
+                          placeholder="S26-300BB-GBL-1m, 24, 8.50"></textarea>
+            </div>
+        <?php endif ?>
+    </fieldset>
+</div>

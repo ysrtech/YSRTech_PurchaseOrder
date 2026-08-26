@@ -1,0 +1,76 @@
+<?xml version="1.0"?>
+<config>
+    <menu>
+        <catalog>
+            <children>
+                <ysrtech_purchaseorder translate="title" module="ysrtech_purchaseorder">
+                    <title>Purchasing</title>
+                    <sort_order>56</sort_order>
+                    <depends><module>YSRTech_PurchaseOrder</module></depends>
+                    <children>
+                        <orders translate="title" module="ysrtech_purchaseorder">
+                            <title>Purchase Orders</title>
+                            <sort_order>10</sort_order>
+                            <action>adminhtml/purchaseorder_order</action>
+                        </orders>
+                        <suppliers translate="title" module="ysrtech_purchaseorder">
+                            <title>Suppliers</title>
+                            <sort_order>20</sort_order>
+                            <action>adminhtml/purchaseorder_supplier</action>
+                        </suppliers>
+                        <reorder translate="title" module="ysrtech_purchaseorder">
+                            <title>Reorder Suggestions</title>
+                            <sort_order>30</sort_order>
+                            <action>adminhtml/purchaseorder_reorder</action>
+                        </reorder>
+                    </children>
+                </ysrtech_purchaseorder>
+            </children>
+        </catalog>
+    </menu>
+    <acl>
+        <resources>
+            <admin>
+                <children>
+                    <catalog>
+                        <children>
+                            <ysrtech_purchaseorder translate="title" module="ysrtech_purchaseorder">
+                                <title>Purchasing</title>
+                                <sort_order>56</sort_order>
+                                <children>
+                                    <orders translate="title" module="ysrtech_purchaseorder">
+                                        <title>Purchase Orders</title>
+                                        <sort_order>10</sort_order>
+                                        <children>
+                                            <actions translate="title" module="ysrtech_purchaseorder">
+                                                <title>Actions</title>
+                                                <children>
+                                                    <view translate="title" module="ysrtech_purchaseorder"><title>View</title><sort_order>10</sort_order></view>
+                                                    <manage translate="title" module="ysrtech_purchaseorder"><title>Create and Edit</title><sort_order>20</sort_order></manage>
+                                                    <receive translate="title" module="ysrtech_purchaseorder"><title>Receive Stock</title><sort_order>30</sort_order></receive>
+                                                </children>
+                                            </actions>
+                                        </children>
+                                    </orders>
+                                    <suppliers translate="title" module="ysrtech_purchaseorder">
+                                        <title>Suppliers</title>
+                                        <sort_order>20</sort_order>
+                                        <children>
+                                            <actions translate="title" module="ysrtech_purchaseorder">
+                                                <title>Actions</title>
+                                                <children>
+                                                    <view translate="title" module="ysrtech_purchaseorder"><title>View</title><sort_order>10</sort_order></view>
+                                                    <manage translate="title" module="ysrtech_purchaseorder"><title>Create and Edit</title><sort_order>20</sort_order></manage>
+                                                </children>
+                                            </actions>
+                                        </children>
+                                    </suppliers>
+                                </children>
+                            </ysrtech_purchaseorder>
+                        </children>
+                    </catalog>
+                </children>
+            </admin>
+        </resources>
+    </acl>
+</config>

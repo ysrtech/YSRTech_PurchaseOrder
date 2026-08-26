@@ -1,0 +1,44 @@
+<?xml version="1.0"?>
+<layout version="0.1.0">
+    <adminhtml_purchaseorder_supplier_index>
+        <reference name="content">
+            <block type="ysrtech_purchaseorder/adminhtml_supplier" name="po_suppliers" />
+        </reference>
+    </adminhtml_purchaseorder_supplier_index>
+
+    <adminhtml_purchaseorder_supplier_edit>
+        <reference name="content">
+            <block type="ysrtech_purchaseorder/adminhtml_supplier_edit" name="po_supplier.edit" />
+        </reference>
+    </adminhtml_purchaseorder_supplier_edit>
+
+    <adminhtml_purchaseorder_order_index>
+        <reference name="content">
+            <block type="ysrtech_purchaseorder/adminhtml_order" name="po_orders" />
+        </reference>
+    </adminhtml_purchaseorder_order_index>
+
+    <adminhtml_purchaseorder_order_edit>
+        <reference name="content">
+            <block type="ysrtech_purchaseorder/adminhtml_order_edit" name="po_order.edit" />
+        </reference>
+    </adminhtml_purchaseorder_order_edit>
+
+    <adminhtml_purchaseorder_order_view>
+        <reference name="content">
+            <block type="ysrtech_purchaseorder/adminhtml_order_view" name="po_order.view" />
+        </reference>
+    </adminhtml_purchaseorder_order_view>
+
+    <adminhtml_purchaseorder_order_receive>
+        <reference name="content">
+            <block type="ysrtech_purchaseorder/adminhtml_order_receive" name="po_order.receive" />
+        </reference>
+    </adminhtml_purchaseorder_order_receive>
+
+    <adminhtml_purchaseorder_reorder_index>
+        <reference name="content">
+            <block type="ysrtech_purchaseorder/adminhtml_reorder" name="po_reorder" />
+        </reference>
+    </adminhtml_purchaseorder_reorder_index>
+</layout>
